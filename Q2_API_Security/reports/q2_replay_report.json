@@ -1,0 +1,18 @@
+{
+  "transaction_id": "b89911ab-bf21-467c-83d2-5a41cdecf132",
+  "first_put_status": 200,
+  "replay_put_status": 409,
+  "replay_body": {
+    "error": "REPLAY_DETECTED",
+    "code": "DUPLICATE_NONCE_OR_MAC",
+    "message": "Duplicate request rejected by atomic replay protection"
+  },
+  "replay_elapsed_ms": 28.67,
+  "within_150ms_window": true,
+  "evaluation": {
+    "severity": "NONE",
+    "alert": "REPLAY_BLOCKED",
+    "tx_id": "b89911ab-bf21-467c-83d2-5a41cdecf132",
+    "status_code": 409
+  }
+}

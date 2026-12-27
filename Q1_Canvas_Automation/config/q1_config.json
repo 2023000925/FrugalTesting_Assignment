@@ -1,0 +1,35 @@
+{
+  "host": "127.0.0.1",
+  "http_port": 8081,
+  "ws_port": 8082,
+  "canvas_width": 840,
+  "canvas_height": 460,
+  "grid_cols": 3,
+  "grid_rows": 2,
+  "tile_width": 200,
+  "tile_height": 140,
+  "tile_gap": 24,
+  "base_offset_x": 96,
+  "base_offset_y": 82,
+  "colors": {
+    "loading_hex": "#7d8590",
+    "loading_rgb": [125, 133, 144],
+    "active_hex": "#18a558",
+    "active_rgb": [24, 165, 88],
+    "error_hex": "#dc2626",
+    "selected_hex": "#0ea5e9"
+  },
+  "fibonacci_jitter": {
+    "base_delay_ms": 1000,
+    "max_delay_ms": 8000
+  },
+  "circuit_breaker": {
+    "failure_threshold": 3,
+    "recovery_timeout_ms": 1500
+  },
+  "interaction": {
+    "drag_delta_x": 15,
+    "target_window_min_ms": 30,
+    "target_window_max_ms": 100
+  }
+}

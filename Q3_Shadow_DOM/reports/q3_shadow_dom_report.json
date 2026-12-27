@@ -1,0 +1,51 @@
+{
+  "open_branch_click": {
+    "status": "UNIQUE_MATCH",
+    "count": 1,
+    "confidence": 0.96,
+    "fallback": "PROCEED"
+  },
+  "open_branch_status": "CLICKED: Confirm Open Transfer (from open-shadow-branch)",
+  "dom_locator_on_closed_result": {
+    "status": "NOT_FOUND",
+    "count": 0,
+    "confidence": 0.0,
+    "fallback": "ABORT_AND_ESCALATE"
+  },
+  "axtree_click_on_closed_result": {
+    "status": "UNIQUE_MATCH",
+    "method": "CDP_AXTREE_BOX_GEOMETRY",
+    "count": 1,
+    "confidence": 0.94,
+    "click_coords": [
+      382.6,
+      245.5
+    ],
+    "fallback": "PROCEED"
+  },
+  "sealed_branch_status": "CLICKED: Authorize Ledger Funds (from closed-shadow-branch)",
+  "ax_tree_buttons": [
+    {
+      "role": "button",
+      "name": "Confirm Action"
+    },
+    {
+      "role": "button",
+      "name": "Confirm Action"
+    },
+    {
+      "role": "button",
+      "name": "Authorize Ledger Funds"
+    },
+    {
+      "role": "button",
+      "name": "Confirm Open Transfer"
+    }
+  ],
+  "ambiguous_fallback_result": {
+    "status": "AMBIGUOUS",
+    "count": 2,
+    "confidence": 0.5,
+    "fallback": "ABORT_AND_ESCALATE"
+  }
+}

@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Q1 – Live HTML5 Canvas State Drift Terminal</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --panel: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --ok: #18a558;
+      --err: #dc2626;
+      --warn: #d29922;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .container { max-width: 960px; margin: 0 auto; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    h1 { margin: 0; font-size: 1.25rem; }
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      background: #21262d;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .badge.connected { color: #3fb950; border-color: #238636; }
+    .canvas-wrap {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+    }
+    canvas {
+      border: 1px solid #21262d;
+      border-radius: 8px;
+      background: #0b0f14;
+      cursor: crosshair;
+      display: block;
+    }
+    .telemetry {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+    }
+    .card .label { color: var(--muted); font-size: 0.75rem; margin-bottom: 4px; }
+    .card .val { font-family: Consolas, monospace; font-weight: 600; }
+    #error-boundary-alert {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: rgba(220, 38, 38, 0.14);
+      border: 1px solid var(--err);
+      color: #fca5a5;
+      font-family: Consolas, monospace;
+      font-size: 0.85rem;
+    }
+    #error-boundary-alert.visible { display: block; }
+    #event-log {
+      margin-top: 14px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: Consolas, monospace;
+      font-size: 0.78rem;
+      max-height: 120px;
+      overflow-y: auto;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Frugal Testing – Q1 Dynamic HTML5 Canvas Terminal</h1>
+      <span id="ws-status" class="badge">WS: Connecting...</span>
+    </header>
+
+    <div class="canvas-wrap">
+      <!-- No HTML button overlays: targets exist purely as painted Canvas pixels -->
+      <canvas id="terminal-canvas" width="840" height="460" aria-label="Streaming financial tile canvas"></canvas>
+    </div>
+
+    <div class="telemetry">
+      <div class="card">
+        <div class="label">Frame Sequence</div>
+        <div class="val" id="seq-val">0</div>
+      </div>
+      <div class="card">
+        <div class="label">Grid Offset (dx, dy)</div>
+        <div class="val" id="offset-val">0, 0</div>
+      </div>
+      <div class="card">
+        <div class="label">Last Canvas Action</div>
+        <div class="val" id="action-val">None</div>
+      </div>
+      <div class="card">
+        <div class="label">Error Boundary</div>
+        <div class="val" id="err-count-val">0 errors</div>
+      </div>
+    </div>
+
+    <div id="error-boundary-alert" role="alert" data-testid="error-boundary-alert"></div>
+    <div id="event-log" aria-live="polite"></div>
+  </div>
+
+  <script>
+    (function () {
+      const CONFIG = {
+        width: 840,
+        height: 460,
+        cols: 3,
+        rows: 2,
+        tileW: 200,
+        tileH: 140,
+        gap: 24,
+        baseX: 96,
+        baseY: 82,
+        loadingColor: "#7d8590",
+        activeColor: "#18a558",
+        selectedColor: "#0ea5e9",
+        errorColor: "#dc2626"
+      };
+
+      const canvas = document.getElementById("terminal-canvas");
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      const wsStatus = document.getElementById("ws-status");
+      const seqVal = document.getElementById("seq-val");
+      const offsetVal = document.getElementById("offset-val");
+      const actionVal = document.getElementById("action-val");
+      const errCountVal = document.getElementById("err-count-val");
+      const errAlert = document.getElementById("error-boundary-alert");
+      const eventLog = document.getElementById("event-log");
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const wsPort = urlParams.get("wsPort") || "8082";
+      const wsUrl = `ws://${window.location.hostname || "127.0.0.1"}:${wsPort}`;
+
+      // Structured state and exception boundary record
+      const state = {
+        lastSeq: 0,
+        offsetX: 0,
+        offsetY: 0,
+        tiles: [],
+        activeTileIndex: -1,
+        selectedTileId: null,
+        hoveredTileId: null,
+        pointerTrail: [],
+        dragging: false,
+        dragStart: null,
+        dragDistanceX: 0,
+        lastCompletedDragX: 0,
+        interactions: [],
+        errors: [],
+        staleFramesRejected: 0
+      };
+
+      window.__CANVAS_ERROR_BOUNDARY__ = state.errors;
+      window.__CANVAS_STATE_META__ = () => ({
+        lastSeq: state.lastSeq,
+        offsetX: state.offsetX,
+        offsetY: state.offsetY,
+        activeTileIndex: state.activeTileIndex,
+        selectedTileId: state.selectedTileId,
+        dragDistanceX: state.lastCompletedDragX,
+        interactionCount: state.interactions.length,
+        errorCount: state.errors.length,
+        staleFramesRejected: state.staleFramesRejected
+      });
+
+      function appendLog(msg) {
+        const line = document.createElement("div");
+        line.textContent = `[${new Date().toISOString()}] ${msg}`;
+        eventLog.prepend(line);
+        while (eventLog.children.length > 25) {
+          eventLog.removeChild(eventLog.lastChild);
+        }
+      }
+
+      function triggerErrorBoundary(code, message, rawPayload) {
+        const entry = {
+          code,
+          message,
+          timestamp: new Date().toISOString(),
+          sample: String(rawPayload).slice(0, 120)
+        };
+        state.errors.push(entry);
+        errCountVal.textContent = `${state.errors.length} error(s)`;
+        errCountVal.style.color = "#f87171";
+        errAlert.textContent = `[ERROR BOUNDARY: ${code}] ${message}`;
+        errAlert.classList.add("visible");
+        appendLog(`BOUNDARY TRIPPED (${code}): ${message}`);
+        if (ws && ws.readyState === WebSocket.OPEN) {
+          ws.send(JSON.stringify({ type: "ERROR_BOUNDARY_REPORT", entry }));
+        }
+      }
+
+      function validateBalanceValue(val, tileId) {
+        // Reject scientific notation strings, fractional floats, NaN, Infinity, or non-integer strings
+        if (typeof val === "string") {
+          const trimmed = val.trim();
+          if (/e[+-]?\d+/i.test(trimmed)) {
+            throw new TypeError(`Scientific notation balance rejected for ${tileId}: "${trimmed}"`);
+          }
+          if (trimmed.includes(".")) {
+            throw new TypeError(`Fractional balance rejected for ${tileId}: "${trimmed}"`);
+          }
+          if (!/^-?\d+$/.test(trimmed)) {
+            throw new TypeError(`Non-numeric balance rejected for ${tileId}: "${trimmed}"`);
+          }
+          throw new TypeError(`String-typed balance rejected for ${tileId}: "${trimmed}"`);
+        }
+        if (typeof val !== "number" || !Number.isFinite(val)) {
+          throw new TypeError(`Non-finite balance rejected for ${tileId}: ${String(val)}`);
+        }
+        if (!Number.isInteger(val)) {
+          throw new TypeError(`Fractional floating-point balance rejected for ${tileId}: ${val}`);
+        }
+        if (val < 0 || val > 1000000) {
+          throw new RangeError(`Out-of-bounds balance rejected for ${tileId}: ${val}`);
+        }
+        return val;
+      }
+
+      function validateIncomingFrame(payload) {
+        if (!payload || typeof payload !== "object") {
+          throw new TypeError("Frame payload must be a JSON object");
+        }
+        if (payload.type !== "CANVAS_STATE") {
+          return { ignore: true };
+        }
+        if (!Number.isInteger(payload.seq) || payload.seq < 0) {
+          throw new TypeError(`Invalid sequence number: ${String(payload.seq)}`);
+        }
+        if (payload.stale === true || payload.seq <= state.lastSeq) {
+          state.staleFramesRejected += 1;
+          appendLog(`STALE FRAME REJECTED: seq=${payload.seq} (current=${state.lastSeq})`);
+          return { stale: true };
+        }
+        if (!Number.isFinite(payload.offset_x) || !Number.isFinite(payload.offset_y)) {
+          throw new TypeError("Invalid grid offset values");
+        }
+        if (!Array.isArray(payload.tiles) || payload.tiles.length !== CONFIG.cols * CONFIG.rows) {
+          throw new TypeError("Tiles array missing or malformed");
+        }
+        const validatedTiles = payload.tiles.map((t) => ({
+          id: String(t.id),
+          symbol: String(t.symbol),
+          state: t.state === "ACTIVE" ? "ACTIVE" : "LOADING",
+          balance: validateBalanceValue(t.balance, t.id),
+          row: Number(t.row),
+          col: Number(t.col)
+        }));
+        return {
+          seq: payload.seq,
+          offsetX: payload.offset_x,
+          offsetY: payload.offset_y,
+          activeTileIndex: payload.active_tile_index,
+          tiles: validatedTiles
+        };
+      }
+
+      function getTileRect(row, col) {
+        const x = CONFIG.baseX + state.offsetX + col * (CONFIG.tileW + CONFIG.gap);
+        const y = CONFIG.baseY + state.offsetY + row * (CONFIG.tileH + CONFIG.gap);
+        return { x, y, w: CONFIG.tileW, h: CONFIG.tileH };
+      }
+
+      function findTileAt(px, py) {
+        for (const t of state.tiles) {
+          const r = getTileRect(t.row, t.col);
+          if (px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.y + r.h) {
+            return { tile: t, rect: r };
+          }
+        }
+        return null;
+      }
+
+      function drawCanvas() {
+        ctx.fillStyle = "#0b0f14";
+        ctx.fillRect(0, 0, CONFIG.width, CONFIG.height);
+
+        // Subtle grid lines so offset drift is visually apparent
+        ctx.strokeStyle = "#161d26";
+        ctx.lineWidth = 1;
+        for (let gx = 0; gx < CONFIG.width; gx += 40) {
+          ctx.beginPath();
+          ctx.moveTo(gx, 0);
+          ctx.lineTo(gx, CONFIG.height);
+          ctx.stroke();
+        }
+        for (let gy = 0; gy < CONFIG.height; gy += 40) {
+          ctx.beginPath();
+          ctx.moveTo(0, gy);
+          ctx.lineTo(CONFIG.width, gy);
+          ctx.stroke();
+        }
+
+        // Header strip inside canvas
+        ctx.fillStyle = "#9ca3af";
+        ctx.font = "600 13px Consolas, monospace";
+        ctx.fillText(
+          `LIVE STREAM  |  SEQ #${state.lastSeq}  |  OFFSET (${state.offsetX}, ${state.offsetY})  |  STALE DROPPED: ${state.staleFramesRejected}`,
+          24,
+          34
+        );
+
+        // Render tiles purely on canvas
+        for (const t of state.tiles) {
+          const r = getTileRect(t.row, t.col);
+          const isSelected = state.selectedTileId === t.id;
+          const isActive = t.state === "ACTIVE";
+          const fill = isSelected
+            ? CONFIG.selectedColor
+            : isActive
+            ? CONFIG.activeColor
+            : CONFIG.loadingColor;
+
+          // Solid flat fill so pixel sampling cleanly reads RGB values
+          ctx.fillStyle = fill;
+          ctx.fillRect(r.x, r.y, r.w, r.h);
+
+          // Highlight border on hover
+          if (state.hoveredTileId === t.id) {
+            ctx.strokeStyle = "#facc15";
+            ctx.lineWidth = 3;
+            ctx.strokeRect(r.x + 1.5, r.y + 1.5, r.w - 3, r.h - 3);
+          }
+
+          // Text labels in bottom area so upper center strip stays pure solid fill for rAF polling
+          ctx.fillStyle = "#0b0f14";
+          ctx.font = "700 15px Consolas, monospace";
+          ctx.fillText(`${t.symbol} [${t.state}]`, r.x + 14, r.y + r.h - 34);
+          ctx.font = "600 13px Consolas, monospace";
+          ctx.fillText(`BAL: ${t.balance}`, r.x + 14, r.y + r.h - 14);
+        }
+
+        // Draw pointer drag trail
+        if (state.pointerTrail.length > 1) {
+          ctx.strokeStyle = "#fde047";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(state.pointerTrail[0].x, state.pointerTrail[0].y);
+          for (let i = 1; i < state.pointerTrail.length; i++) {
+            ctx.lineTo(state.pointerTrail[i].x, state.pointerTrail[i].y);
+          }
+          ctx.stroke();
+        }
+      }
+
+      function renderLoop() {
+        drawCanvas();
+        requestAnimationFrame(renderLoop);
+      }
+
+      function canvasCoords(evt) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: Math.round((evt.clientX - rect.left) * (canvas.width / rect.width)),
+          y: Math.round((evt.clientY - rect.top) * (canvas.height / rect.height))
+        };
+      }
+
+      canvas.addEventListener("mousemove", (evt) => {
+        const pt = canvasCoords(evt);
+        const hit = findTileAt(pt.x, pt.y);
+        state.hoveredTileId = hit ? hit.tile.id : null;
+        if (state.dragging && state.dragStart) {
+          state.dragDistanceX = Math.round(pt.x - state.dragStart.x);
+          state.pointerTrail.push(pt);
+          if (state.pointerTrail.length > 30) state.pointerTrail.shift();
+        }
+      });
+
+      canvas.addEventListener("mousedown", (evt) => {
+        const pt = canvasCoords(evt);
+        state.dragging = true;
+        state.dragStart = pt;
+        state.dragDistanceX = 0;
+        state.pointerTrail = [pt];
+      });
+
+      canvas.addEventListener("mouseup", (evt) => {
+        const pt = canvasCoords(evt);
+        if (state.dragging && state.dragStart) {
+          state.dragDistanceX = Math.round(pt.x - state.dragStart.x);
+          if (Math.abs(state.dragDistanceX) > 0) {
+            state.lastCompletedDragX = state.dragDistanceX;
+          }
+        }
+        state.dragging = false;
+      });
+
+      canvas.addEventListener("click", (evt) => {
+        const pt = canvasCoords(evt);
+        const hit = findTileAt(pt.x, pt.y);
+        const tileId = hit ? hit.tile.id : "MISS";
+        const isActive = hit ? hit.tile.state === "ACTIVE" : false;
+        if (hit && isActive) {
+          state.selectedTileId = hit.tile.id;
+        }
+        const record = {
+          tileId,
+          isActive,
+          x: pt.x,
+          y: pt.y,
+          dragDistanceX: state.lastCompletedDragX,
+          offsetX: state.offsetX,
+          offsetY: state.offsetY,
+          timestamp_ms: Date.now()
+        };
+        state.interactions.push(record);
+        actionVal.textContent = `${tileId} (dx=${state.lastCompletedDragX}px)`;
+        appendLog(`CLICK ${tileId} active=${isActive} @ (${pt.x},${pt.y}) dragX=${state.lastCompletedDragX}px`);
+        if (ws && ws.readyState === WebSocket.OPEN) {
+          ws.send(JSON.stringify({ type: "INTERACTION_EVENT", record }));
+        }
+      });
+
+      // Initialize default gray loading tiles before WS frames arrive
+      for (let idx = 0; idx < 6; idx++) {
+        state.tiles.push({
+          id: `TILE-${idx}`,
+          symbol: ["FRGL", "BNXT", "NODE", "PYTH", "PLAY", "SECU"][idx],
+          state: "LOADING",
+          balance: 0,
+          row: Math.floor(idx / 3),
+          col: idx % 3
+        });
+      }
+
+      let ws;
+      function connectWs() {
+        ws = new WebSocket(wsUrl);
+        ws.addEventListener("open", () => {
+          wsStatus.textContent = "WS: Connected";
+          wsStatus.classList.add("connected");
+          appendLog(`Connected to ${wsUrl}`);
+        });
+        ws.addEventListener("message", (evt) => {
+          let parsed;
+          try {
+            parsed = JSON.parse(evt.data);
+          } catch (err) {
+            triggerErrorBoundary("JSON_PARSE_ERROR", err.message, evt.data);
+            return;
+          }
+          try {
+            const result = validateIncomingFrame(parsed);
+            if (result.ignore || result.stale) return;
+            state.lastSeq = result.seq;
+            state.offsetX = result.offsetX;
+            state.offsetY = result.offsetY;
+            state.activeTileIndex = result.activeTileIndex;
+            state.tiles = result.tiles;
+            seqVal.textContent = String(state.lastSeq);
+            offsetVal.textContent = `${state.offsetX}, ${state.offsetY}`;
+          } catch (err) {
+            triggerErrorBoundary("STATE_VALIDATION_ERROR", err.message, evt.data);
+          }
+        });
+        ws.addEventListener("close", () => {
+          wsStatus.textContent = "WS: Closed";
+          wsStatus.classList.remove("connected");
+        });
+      }
+
+      connectWs();
+      requestAnimationFrame(renderLoop);
+    })();
+  </script>
+</body>
+</html>

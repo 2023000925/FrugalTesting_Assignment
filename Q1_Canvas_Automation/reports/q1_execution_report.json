@@ -1,0 +1,64 @@
+{
+  "transition": {
+    "sawGrayLoading": true,
+    "activePixelSamples": 441,
+    "framesScanned": 56,
+    "detectedAtPerfMs": 1160.5,
+    "elapsedWaitMs": 935.4,
+    "canvasX": 437,
+    "canvasY": 159,
+    "pageX": 529,
+    "pageY": 248.7
+  },
+  "interaction": {
+    "start_x": 529,
+    "start_y": 248.7,
+    "drag_dx": 15,
+    "interaction_duration_ms": 60.86
+  },
+  "action_latency_ms": 60.9,
+  "within_target_30_100_ms": true,
+  "canvas_meta": {
+    "lastSeq": 3,
+    "offsetX": 14,
+    "offsetY": 8,
+    "activeTileIndex": 1,
+    "selectedTileId": "TILE-1",
+    "dragDistanceX": 15,
+    "interactionCount": 2,
+    "errorCount": 0,
+    "staleFramesRejected": 1
+  },
+  "jitter_history": [
+    {
+      "step": 1,
+      "delay_ms": 1000
+    },
+    {
+      "step": 2,
+      "delay_ms": 1000
+    }
+  ],
+  "intercepted_events": [
+    {
+      "event": "JITTER_APPLIED",
+      "frame": 1,
+      "delay_ms": 1000,
+      "ts": 1798359270.7374942
+    },
+    {
+      "event": "STALE_FRAME_INJECTED",
+      "seq": 1,
+      "ts": 1798359271.1766498
+    },
+    {
+      "event": "JITTER_APPLIED",
+      "frame": 2,
+      "delay_ms": 1000,
+      "ts": 1798359271.1766498
+    }
+  ],
+  "cdp_frames_observed": 5,
+  "circuit_breaker_state": "CLOSED",
+  "offset_recalculations": 0
+}

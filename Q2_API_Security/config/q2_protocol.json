@@ -1,0 +1,22 @@
+{
+  "protocol_name": "Frugal-HMAC-SHA512-Replay-Guard-v1",
+  "mac_header": "X-Frugal-Mac",
+  "mac_algorithm": "HMAC-SHA512 (hex digest)",
+  "canonical_input": "<raw_request_body>|<request_timestamp_us>|<salt_sequence>|<challenge_token>",
+  "required_headers": [
+    "X-Frugal-Mac",
+    "X-Challenge-Token",
+    "X-Request-Timestamp-Us",
+    "X-Salt-Sequence"
+  ],
+  "replay_attack_window_ms": 150,
+  "timestamp_tolerance_ms": 5000,
+  "expected_responses": {
+    "create_success": 201,
+    "update_success": 200,
+    "replay_rejected": 409,
+    "missing_headers": 400,
+    "invalid_mac_or_expired_timestamp": 401,
+    "invalid_transaction_id": 404
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "frugal-q2-api-security-sandbox",
+  "version": "1.0.0",
+  "description": "Local Express API playground for HMAC-SHA512 cryptographic replay testing and atomic nonce protection.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^5.1.0"
+  }
+}

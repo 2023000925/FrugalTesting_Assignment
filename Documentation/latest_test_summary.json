@@ -1,0 +1,26 @@
+[
+  {
+    "id": "Q1",
+    "name": "Q1 \u2013 Dynamic HTML5 Canvas State Drift",
+    "exit_code": 0,
+    "status": "PASS",
+    "duration_seconds": 8.3,
+    "html_report": "Q1_Canvas_Automation\\reports\\pytest_report.html"
+  },
+  {
+    "id": "Q2",
+    "name": "Q2 \u2013 Cryptographic Replay API Security",
+    "exit_code": 0,
+    "status": "PASS",
+    "duration_seconds": 2.84,
+    "html_report": "Q2_API_Security\\reports\\pytest_report.html"
+  },
+  {
+    "id": "Q3",
+    "name": "Q3 \u2013 Sealed Shadow DOM Pathfinding",
+    "exit_code": 0,
+    "status": "PASS",
+    "duration_seconds": 5.24,
+    "html_report": "Q3_Shadow_DOM\\reports\\pytest_report.html"
+  }
+]

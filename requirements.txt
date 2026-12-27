@@ -1,0 +1,10 @@
+# Core Python Dependencies for Frugal Testing Assignment (Q1, Q2, Q3, Reporting)
+playwright>=1.49.0
+pytest>=8.3.0
+pytest-html>=4.1.1
+requests>=2.32.3
+websockets>=13.1
+python-dotenv>=1.0.1
+python-docx>=1.1.2
+reportlab>=4.2.5
+pillow>=11.0.0

@@ -1,0 +1,15 @@
+{"timestamp":"2026-12-27T08:14:37.585Z","level":"INFO","event":"TRANSACTION_CREATED","txId":"b89911ab-bf21-467c-83d2-5a41cdecf132","amount":500,"currency":"INR"}
+{"timestamp":"2026-12-27T08:14:37.592Z","level":"INFO","event":"TRANSACTION_UPDATED","txId":"b89911ab-bf21-467c-83d2-5a41cdecf132","newStatus":"AUTHORIZED","macPrefix":"9e1308319580"}
+{"timestamp":"2026-12-27T08:14:37.621Z","level":"ALERT","event":"REPLAY_ATTACK_REJECTED","txId":"b89911ab-bf21-467c-83d2-5a41cdecf132","reason":"DUPLICATE_CHALLENGE_TOKEN","macPrefix":"9e1308319580"}
+{"timestamp":"2026-12-27T08:14:37.653Z","level":"INFO","event":"TRANSACTION_CREATED","txId":"efec9c18-4011-4c77-8a1c-0b1f5a48d6e6","amount":500,"currency":"INR"}
+{"timestamp":"2026-12-27T08:14:37.687Z","level":"INFO","event":"TRANSACTION_UPDATED","txId":"efec9c18-4011-4c77-8a1c-0b1f5a48d6e6","newStatus":"CAPTURED","macPrefix":"b3dbf120a47d"}
+{"timestamp":"2026-12-27T08:14:37.701Z","level":"ALERT","event":"REPLAY_ATTACK_REJECTED","txId":"efec9c18-4011-4c77-8a1c-0b1f5a48d6e6","reason":"DUPLICATE_CHALLENGE_TOKEN","macPrefix":"b3dbf120a47d"}
+{"timestamp":"2026-12-27T08:14:37.710Z","level":"INFO","event":"TRANSACTION_CREATED","txId":"908433c0-f1e1-49c6-8e2e-1b4a4dd04af2","amount":500,"currency":"INR"}
+{"timestamp":"2026-12-27T08:14:37.732Z","level":"ALERT","event":"INVALID_HMAC_SIGNATURE","txId":"908433c0-f1e1-49c6-8e2e-1b4a4dd04af2","macPrefix":"8c70cccf08da"}
+{"timestamp":"2026-12-27T08:14:37.758Z","level":"INFO","event":"TRANSACTION_CREATED","txId":"78f6a724-07a2-4649-9d78-cee3324f15ba","amount":500,"currency":"INR"}
+{"timestamp":"2026-12-27T08:14:37.789Z","level":"ALERT","event":"INVALID_HMAC_SIGNATURE","txId":"78f6a724-07a2-4649-9d78-cee3324f15ba","macPrefix":"ac233f223f5b"}
+{"timestamp":"2026-12-27T08:14:37.820Z","level":"INFO","event":"TRANSACTION_CREATED","txId":"12f7d84f-306d-42b0-b77c-9034136d237d","amount":500,"currency":"INR"}
+{"timestamp":"2026-12-27T08:14:37.846Z","level":"WARN","event":"EXPIRED_TIMESTAMP","txId":"12f7d84f-306d-42b0-b77c-9034136d237d","skewMs":60019,"toleranceMs":5000}
+{"timestamp":"2026-12-27T08:14:37.870Z","level":"INFO","event":"TRANSACTION_CREATED","txId":"6b0504ca-7d7a-4ac5-963a-0b4bfb399743","amount":500,"currency":"INR"}
+{"timestamp":"2026-12-27T08:14:37.893Z","level":"WARN","event":"MISSING_AUTH_HEADERS","txId":"6b0504ca-7d7a-4ac5-963a-0b4bfb399743","hasMac":true,"hasChallenge":false,"hasTimestamp":true,"hasSalt":true}
+{"timestamp":"2026-12-27T08:14:37.917Z","level":"WARN","event":"INVALID_TRANSACTION_ID","txId":"does-not-exist-999"}
