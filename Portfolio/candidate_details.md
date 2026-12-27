@@ -14,7 +14,7 @@
 | **API Framework** | Python Requests / Node.js Express |
 | **IDE** | VS Code / Antigravity |
 | **LinkedIn Profile** | [ADD LINK] |
-| **GitHub Profile** | [ADD LINK] |
+| **GitHub Profile** | https://github.com/2023000925 |
 | **Resume PDF Link** | [ADD LINK] |
 | **LeetCode Profile** | [ADD LINK] |
 | **HackerRank Profile** | [ADD LINK] |
@@ -23,6 +23,6 @@
 
 ## Projects
 
-- **OpsPulse – Smart Cloud Incident Monitoring & Response Platform** — [INSERT VERIFIED PROJECT LINK]
+- **OpsPulse – Smart Cloud Incident Monitoring & Response Platform** — https://github.com/2023000925/opspulse-mern
 - **Smart Internship & Skill Matching Portal** *(project concept / academic idea)* — [INSERT VERIFIED LINK OR REMOVE IF NOT PUBLISHED]
-- **Frugal Testing Assignment Repository (Q1, Q2, Q3)** — [INSERT GITHUB REPO URL AFTER PUSH]
+- **Frugal Testing Assignment Repository (Q1, Q2, Q3)** — https://github.com/2023000925/FrugalTesting_Assignment

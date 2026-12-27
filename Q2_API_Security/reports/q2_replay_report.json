@@ -1,5 +1,5 @@
 {
-  "transaction_id": "b89911ab-bf21-467c-83d2-5a41cdecf132",
+  "transaction_id": "ffd42e06-1425-455e-8376-d1b670ba8e32",
   "first_put_status": 200,
   "replay_put_status": 409,
   "replay_body": {
@@ -7,12 +7,12 @@
     "code": "DUPLICATE_NONCE_OR_MAC",
     "message": "Duplicate request rejected by atomic replay protection"
   },
-  "replay_elapsed_ms": 28.67,
+  "replay_elapsed_ms": 20.58,
   "within_150ms_window": true,
   "evaluation": {
     "severity": "NONE",
     "alert": "REPLAY_BLOCKED",
-    "tx_id": "b89911ab-bf21-467c-83d2-5a41cdecf132",
+    "tx_id": "ffd42e06-1425-455e-8376-d1b670ba8e32",
     "status_code": 409
   }
 }

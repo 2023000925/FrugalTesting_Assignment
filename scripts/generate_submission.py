@@ -346,7 +346,7 @@ def generate_pdf():
         ["API Framework", "Python Requests / Node.js Express"],
         ["IDE", "VS Code / Antigravity"],
         ["Email / Phone", "[ADD EMAIL]  |  [ADD PHONE]"],
-        ["LinkedIn / GitHub", "[ADD LINKEDIN LINK]  |  [ADD GITHUB LINK]"],
+        ["LinkedIn / GitHub", "[ADD LINKEDIN LINK]  |  https://github.com/2023000925"],
     ]
     cov_tbl = Table(
         [[Paragraph(md_inline_to_rl(c), styles["cell_head"] if i == 0 else styles["cell"]) for c in r] for i, r in enumerate(profile_rows)],
@@ -526,6 +526,17 @@ def generate_pdf():
     story.append(Paragraph("Social Engagement Targets & Screenshot Evidence Placeholders", styles["h2"]))
     render_md_to_story(story, (ROOT / "Portfolio" / "social_engagement_checklist.md").read_text(encoding="utf-8"), styles)
 
+    # Automatically embed any genuine social screenshots the candidate places in Portfolio/screenshots/
+    social_imgs = sorted((ROOT / "Portfolio" / "screenshots").glob("*.png")) + sorted(
+        (ROOT / "Portfolio" / "screenshots").glob("*.jpg")
+    )
+    if social_imgs:
+        story.append(Paragraph("Attached Social Engagement Screenshots", styles["h2"]))
+        for img_path in social_imgs:
+            story.append(Image(str(img_path), width=5.4 * inch, height=3.0 * inch, kind="proportional"))
+            story.append(Paragraph(f"<i>{escape(img_path.name)}</i>", styles["cell"]))
+            story.append(Spacer(1, 5))
+
     story.append(PageBreak())
 
     # Q23 Video CV Presentation
@@ -658,6 +669,14 @@ def generate_docx():
     doc.add_heading("Q22. Profile & Social Engagement Proof", level=1)
     render_md_to_docx(doc, (ROOT / "Portfolio" / "candidate_details.md").read_text(encoding="utf-8"))
     render_md_to_docx(doc, (ROOT / "Portfolio" / "social_engagement_checklist.md").read_text(encoding="utf-8"))
+    social_imgs = sorted((ROOT / "Portfolio" / "screenshots").glob("*.png")) + sorted(
+        (ROOT / "Portfolio" / "screenshots").glob("*.jpg")
+    )
+    if social_imgs:
+        doc.add_heading("Attached Social Engagement Screenshots", level=2)
+        for img_path in social_imgs:
+            doc.add_picture(str(img_path), width=Inches(5.5))
+            doc.add_paragraph(img_path.name)
 
     doc.add_page_break()
     doc.add_heading("Q23. Video CV Presentation", level=1)
